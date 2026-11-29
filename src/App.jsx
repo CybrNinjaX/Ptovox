@@ -31,7 +31,10 @@ function App() {
           <a href="#models">3D models</a>
           <a href="#about">About</a>
         </nav>
-        <a className="contact-link" href="mailto:hello@ptovox.com">Contact <Arrow diagonal /></a>
+        <div className="contact-actions">
+          <a className="contact-link" href="mailto:rahul63794@gmail.com">Email <Arrow diagonal /></a>
+          <a className="contact-link" href="https://wa.me/918754547409" target="_blank" rel="noreferrer">WhatsApp <Arrow diagonal /></a>
+        </div>
       </header>
 
       <section className="intro" id="about">
@@ -66,7 +69,8 @@ function App() {
 
       <footer className="footer">
         <a className="footer-brand" href="#top">Ptovox</a>
-        <a href="mailto:hello@ptovox.com">hello@ptovox.com</a>
+        <a href="mailto:rahul63794@gmail.com">rahul63794@gmail.com</a>
+        <a href="https://wa.me/918754547409" target="_blank" rel="noreferrer">WhatsApp · 8754547409</a>
         <span>© 2026 Ptovox</span>
       </footer>
 
