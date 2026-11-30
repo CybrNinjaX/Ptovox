@@ -7,3 +7,10 @@
 .poker-preview img{width:94%;height:auto;max-height:82%;object-fit:contain;filter:drop-shadow(8px 12px 8px #26241d20)}
 .poker-modal-frame>img{width:96%;height:auto;max-height:76%;object-fit:contain;filter:drop-shadow(12px 15px 10px #26241d20)}
 .view-switcher img{background:transparent}
+.model-grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.model-card{display:flex;flex-direction:column}
+.model-preview{flex:none}
+.model-info{display:flex;flex:1;flex-direction:column}
+.model-actions{margin-top:auto}
+@media(max-width:1000px){.model-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.model-grid{grid-template-columns:1fr}}

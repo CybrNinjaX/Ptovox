@@ -6,6 +6,9 @@ import warriorModel from './assets/fantasy_warrior.fbx'
 import pokerModel from './assets/blue_poker.fbx'
 import pokerFront from './assets/gun-cutout.png'
 import pokerTop from './assets/gun1-cutout.png'
+import oakyFront from './assets/armer-f.png'
+import oakyBack from './assets/armer-b.png'
+import oakyModel from './assets/armer.fbx'
 
 const views = [
   { label: 'Front view', image: warriorFront },
@@ -14,6 +17,10 @@ const views = [
 const pokerViews = [
   { label: 'Side view', image: pokerFront },
   { label: 'Top view', image: pokerTop },
+]
+const oakyViews = [
+  { label: 'Front view', image: oakyFront },
+  { label: 'Back view', image: oakyBack },
 ]
 
 function Arrow({ diagonal = false }) {
@@ -29,9 +36,10 @@ function App() {
   const [activeView, setActiveView] = useState(0)
   const [selectedModel, setSelectedModel] = useState('warrior')
   const isPoker = selectedModel === 'poker'
-  const activeViews = isPoker ? pokerViews : views
-  const modelName = isPoker ? 'Blue Poker' : 'Fantasy Warrior'
-  const modelFile = isPoker ? pokerModel : warriorModel
+  const isArmer = selectedModel === 'oaky'
+  const activeViews = isPoker ? pokerViews : isArmer ? oakyViews : views
+  const modelName = isPoker ? 'Blue Poker' : isArmer ? 'Armer' : 'Fantasy Warrior'
+  const modelFile = isPoker ? pokerModel : isArmer ? oakyModel : warriorModel
 
   return (
     <main className="site-shell" id="top">
@@ -77,6 +85,19 @@ function App() {
             </div>
           </article>
           <article className="model-card">
+            <button className="model-preview" type="button" onClick={() => { setSelectedModel('oaky'); setActiveView(0); setIsOpen(true) }} aria-label="Inspect Armer model">
+              <span className="preview-index">CHARACTER&nbsp; / &nbsp;003</span>
+              <img src={oakyFront} alt="Front view of the Armer 3D model" />
+              <span className="preview-action">Inspect model <Arrow diagonal /></span>
+            </button>
+            <div className="model-info">
+              <div className="model-title-row"><div><p className="model-category">CHARACTER / ARMOR</p><h3>Armer</h3></div><span className="model-number">No. 003</span></div>
+              <p className="model-description">Meet Armer, a detailed armored character. Explore the front and back reference views or download the 3D model.</p>
+              <div className="model-meta"><span>FBX</span><span>3D character</span></div>
+              <div className="model-actions"><button className="details-button" type="button" onClick={() => { setSelectedModel('oaky'); setActiveView(0); setIsOpen(true) }}>View details <Arrow /></button><a className="download-button" href={oakyModel} download="ptovox-armer.fbx">Download model <Arrow diagonal /></a></div>
+            </div>
+          </article>
+          <article className="model-card">
             <button className="model-preview poker-preview" type="button" onClick={() => { setSelectedModel('poker'); setActiveView(0); setIsOpen(true) }} aria-label="Inspect Blue Poker model">
               <span className="preview-index">WEAPON&nbsp; / &nbsp;002</span>
               <img src={pokerFront} alt="Blue Poker sci-fi weapon, side view" />
@@ -106,7 +127,7 @@ function App() {
             <div className={`modal-art-frame ${isPoker ? 'poker-modal-frame' : ''}`}><span className="modal-art-label">{modelName.toUpperCase()}&nbsp; / &nbsp;{activeViews[activeView].label.toUpperCase()}</span><img src={activeViews[activeView].image} alt={`${activeViews[activeView].label} of ${modelName}`} /></div>
             <div className="view-switcher" aria-label="Preview views">{activeViews.map((view, index) => <button key={view.label} type="button" className={activeView === index ? 'active' : ''} onClick={() => setActiveView(index)} aria-pressed={activeView === index}><img src={view.image} alt="" /><span>{view.label}</span></button>)}</div>
           </div>
-          <div className="modal-details"><p className="model-category">{isPoker ? 'SCI-FI / WEAPON&nbsp;&nbsp; · &nbsp;&nbsp;NO. 002' : 'FANTASY / CHARACTER&nbsp;&nbsp; · &nbsp;&nbsp;NO. 001'}</p><h2 id="modal-title">{isPoker ? <><em>Blue</em><br />Poker</> : <>Fantasy<br /><em>Warrior</em></>}</h2><p className="modal-description">{isPoker ? 'A sleek sci-fi weapon with a sharp silhouette, dark metal construction, and bright cyan accents. Choose either preview to inspect the model from another angle.' : 'A detailed fantasy character model, equipped with an axe, shield, and layered armor. Use the view selector to inspect the front and back previews.'}</p><div className="detail-divider" /><p className="detail-label">FILE DETAILS</p><dl className="detail-list"><div><dt>Format</dt><dd>FBX</dd></div><div><dt>File size</dt><dd>{isPoker ? '159 MB' : '76 MB'}</dd></div><div><dt>Asset type</dt><dd>{isPoker ? '3D weapon model' : '3D character model'}</dd></div><div><dt>Preview views</dt><dd>{isPoker ? 'Side and top' : 'Front and back'}</dd></div></dl><div className="modal-actions"><a className="download-button" href={modelFile} download={isPoker ? 'vertex-ptovox-blue-poker.fbx' : 'vertex-ptovox-fantasy-warrior.fbx'}>Download FBX <Arrow diagonal /></a></div></div>
+          <div className="modal-details"><p className="model-category">{isPoker ? 'SCI-FI / WEAPON&nbsp;&nbsp; · &nbsp;&nbsp;NO. 002' : isArmer ? 'CHARACTER / ARMOR&nbsp;&nbsp; · &nbsp;&nbsp;NO. 003' : 'FANTASY / CHARACTER&nbsp;&nbsp; · &nbsp;&nbsp;NO. 001'}</p><h2 id="modal-title">{isPoker ? <><em>Blue</em><br />Poker</> : isArmer ? <><em>Armer</em></> : <>Fantasy<br /><em>Warrior</em></>}</h2><p className="modal-description">{isPoker ? 'A sleek sci-fi weapon with a sharp silhouette, dark metal construction, and bright cyan accents. Choose either preview to inspect the model from another angle.' : isArmer ? 'A detailed armored character model. Use the view selector to inspect Armer from the front and back.' : 'A detailed fantasy character model, equipped with an axe, shield, and layered armor. Use the view selector to inspect the front and back previews.'}</p><div className="detail-divider" /><p className="detail-label">FILE DETAILS</p><dl className="detail-list"><div><dt>Format</dt><dd>FBX</dd></div><div><dt>File size</dt><dd>{isPoker ? '159 MB' : isArmer ? 'Not specified' : '76 MB'}</dd></div><div><dt>Asset type</dt><dd>{isPoker ? '3D weapon model' : '3D character model'}</dd></div><div><dt>Preview views</dt><dd>{isPoker ? 'Side and top' : 'Front and back'}</dd></div></dl><div className="modal-actions"><a className="download-button" href={modelFile} download={isPoker ? 'vertex-ptovox-blue-poker.fbx' : isArmer ? 'vertex-ptovox-armer.fbx' : 'vertex-ptovox-fantasy-warrior.fbx'}>Download FBX <Arrow diagonal /></a></div></div>
         </section>
       </div>}
     </main>
