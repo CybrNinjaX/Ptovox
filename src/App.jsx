@@ -11,6 +11,8 @@ import oakyBack from './assets/armer-b.png'
 import oakyModel from './assets/armer.fbx'
 import samuraiModel from './assets/samurai.glb?url'
 import samuraiPreview from './assets/samurai.png'
+import katanaModel from './assets/Katana.glb?url'
+import katanaPreview from './assets/Katana.png'
 
 const views = [
   { label: 'Front view', image: warriorFront },
@@ -25,6 +27,7 @@ const oakyViews = [
   { label: 'Back view', image: oakyBack },
 ]
 const samuraiViews = [{ label: 'Preview', image: samuraiPreview }]
+const katanaViews = [{ label: 'Preview', image: katanaPreview }]
 
 function Arrow({ diagonal = false }) {
   return (
@@ -41,9 +44,10 @@ function App() {
   const isPoker = selectedModel === 'poker'
   const isArmer = selectedModel === 'oaky'
   const isSamurai = selectedModel === 'samurai'
-  const activeViews = isSamurai ? samuraiViews : isPoker ? pokerViews : isArmer ? oakyViews : views
-  const modelName = isSamurai ? 'Samurai' : isPoker ? 'Blue Poker' : isArmer ? 'Armer' : 'Fantasy Warrior'
-  const modelFile = isSamurai ? samuraiModel : isPoker ? pokerModel : isArmer ? oakyModel : warriorModel
+  const isKatana = selectedModel === 'katana'
+  const activeViews = isKatana ? katanaViews : isSamurai ? samuraiViews : isPoker ? pokerViews : isArmer ? oakyViews : views
+  const modelName = isKatana ? 'Katana' : isSamurai ? 'Samurai' : isPoker ? 'Blue Poker' : isArmer ? 'Armer' : 'Fantasy Warrior'
+  const modelFile = isKatana ? katanaModel : isSamurai ? samuraiModel : isPoker ? pokerModel : isArmer ? oakyModel : warriorModel
 
   return (
     <main className="site-shell" id="top">
@@ -127,6 +131,19 @@ function App() {
               <div className="model-actions"><button className="details-button" type="button" onClick={() => { setSelectedModel('samurai'); setActiveView(0); setIsOpen(true) }}>View details <Arrow /></button><a className="download-button" href={samuraiModel} download="ptovox-samurai.glb">Download model <Arrow diagonal /></a></div>
             </div>
           </article>
+          <article className="model-card">
+            <button className="model-preview" type="button" onClick={() => { setSelectedModel('katana'); setActiveView(0); setIsOpen(true) }} aria-label="Inspect Katana model">
+              <span className="preview-index">JAPANESE&nbsp; / &nbsp;005</span>
+              <img src={katanaPreview} alt="Katana 3D model preview" />
+              <span className="preview-action">Inspect model <Arrow diagonal /></span>
+            </button>
+            <div className="model-info">
+              <div className="model-title-row"><div><p className="model-category">JAPANESE / WEAPON</p><h3>Katana</h3></div><span className="model-number">No. 005</span></div>
+              <p className="model-description">A Japanese katana model. View the provided preview and download the 3D asset.</p>
+              <div className="model-meta"><span>GLB</span><span>3D weapon</span></div>
+              <div className="model-actions"><button className="details-button" type="button" onClick={() => { setSelectedModel('katana'); setActiveView(0); setIsOpen(true) }}>View details <Arrow /></button><a className="download-button" href={katanaModel} download="ptovox-katana.glb">Download model <Arrow diagonal /></a></div>
+            </div>
+          </article>
         </div>
       </section>
 
@@ -144,7 +161,7 @@ function App() {
             <div className={`modal-art-frame ${isPoker ? 'poker-modal-frame' : ''}`}><span className="modal-art-label">{modelName.toUpperCase()}&nbsp; / &nbsp;{activeViews[activeView].label.toUpperCase()}</span><img src={activeViews[activeView].image} alt={`${activeViews[activeView].label} of ${modelName}`} /></div>
             <div className="view-switcher" aria-label="Preview views">{activeViews.map((view, index) => <button key={view.label} type="button" className={activeView === index ? 'active' : ''} onClick={() => setActiveView(index)} aria-pressed={activeView === index}><img src={view.image} alt="" /><span>{view.label}</span></button>)}</div>
           </div>
-          <div className="modal-details"><p className="model-category">{isSamurai ? 'JAPANESE / CHARACTER&nbsp;&nbsp; · &nbsp;&nbsp;NO. 004' : isPoker ? 'SCI-FI / WEAPON&nbsp;&nbsp; · &nbsp;&nbsp;NO. 002' : isArmer ? 'CHARACTER / ARMOR&nbsp;&nbsp; · &nbsp;&nbsp;NO. 003' : 'FANTASY / CHARACTER&nbsp;&nbsp; · &nbsp;&nbsp;NO. 001'}</p><h2 id="modal-title">{isSamurai ? <><em>Samurai</em></> : isPoker ? <><em>Blue</em><br />Poker</> : isArmer ? <><em>Armer</em></> : <>Fantasy<br /><em>Warrior</em></>}</h2><p className="modal-description">{isSamurai ? 'A detailed samurai character model. The provided image is used as its preview.' : isPoker ? 'A sleek sci-fi weapon with a sharp silhouette, dark metal construction, and bright cyan accents. Choose either preview to inspect the model from another angle.' : isArmer ? 'A detailed armored character model. Use the view selector to inspect Armer from the front and back.' : 'A detailed fantasy character model, equipped with an axe, shield, and layered armor. Use the view selector to inspect the front and back previews.'}</p><div className="detail-divider" /><p className="detail-label">FILE DETAILS</p><dl className="detail-list"><div><dt>Format</dt><dd>{isSamurai ? 'GLB' : 'FBX'}</dd></div><div><dt>File size</dt><dd>{isSamurai ? '20 MB' : isPoker ? '159 MB' : isArmer ? 'Not specified' : '76 MB'}</dd></div><div><dt>Asset type</dt><dd>{isPoker ? '3D weapon model' : '3D character model'}</dd></div><div><dt>Preview views</dt><dd>{isSamurai ? '1 preview' : isPoker ? 'Side and top' : 'Front and back'}</dd></div></dl><div className="modal-actions"><a className="download-button" href={modelFile} download={isSamurai ? 'vertex-ptovox-samurai.glb' : isPoker ? 'vertex-ptovox-blue-poker.fbx' : isArmer ? 'vertex-ptovox-armer.fbx' : 'vertex-ptovox-fantasy-warrior.fbx'}>Download {isSamurai ? 'GLB' : 'FBX'} <Arrow diagonal /></a></div></div>
+          <div className="modal-details"><p className="model-category">{isKatana ? 'JAPANESE / WEAPON&nbsp;&nbsp; · &nbsp;&nbsp;NO. 005' : isSamurai ? 'JAPANESE / CHARACTER&nbsp;&nbsp; · &nbsp;&nbsp;NO. 004' : isPoker ? 'SCI-FI / WEAPON&nbsp;&nbsp; · &nbsp;&nbsp;NO. 002' : isArmer ? 'CHARACTER / ARMOR&nbsp;&nbsp; · &nbsp;&nbsp;NO. 003' : 'FANTASY / CHARACTER&nbsp;&nbsp; · &nbsp;&nbsp;NO. 001'}</p><h2 id="modal-title">{isKatana || isSamurai ? <><em>{modelName}</em></> : isPoker ? <><em>Blue</em><br />Poker</> : isArmer ? <><em>Armer</em></> : <>Fantasy<br /><em>Warrior</em></>}</h2><p className="modal-description">{isKatana ? 'A Japanese katana weapon model. The provided image is used as its preview.' : isSamurai ? 'A detailed samurai character model. The provided image is used as its preview.' : isPoker ? 'A sleek sci-fi weapon with a sharp silhouette, dark metal construction, and bright cyan accents. Choose either preview to inspect the model from another angle.' : isArmer ? 'A detailed armored character model. Use the view selector to inspect Armer from the front and back.' : 'A detailed fantasy character model, equipped with an axe, shield, and layered armor. Use the view selector to inspect the front and back previews.'}</p><div className="detail-divider" /><p className="detail-label">FILE DETAILS</p><dl className="detail-list"><div><dt>Format</dt><dd>{isKatana || isSamurai ? 'GLB' : 'FBX'}</dd></div><div><dt>File size</dt><dd>{isKatana ? 'Not specified' : isSamurai ? '20 MB' : isPoker ? '159 MB' : isArmer ? 'Not specified' : '76 MB'}</dd></div><div><dt>Asset type</dt><dd>{isPoker || isKatana ? '3D weapon model' : '3D character model'}</dd></div><div><dt>Preview views</dt><dd>{isKatana || isSamurai ? '1 preview' : isPoker ? 'Side and top' : 'Front and back'}</dd></div></dl><div className="modal-actions"><a className="download-button" href={modelFile} download={isKatana ? 'vertex-ptovox-katana.glb' : isSamurai ? 'vertex-ptovox-samurai.glb' : isPoker ? 'vertex-ptovox-blue-poker.fbx' : isArmer ? 'vertex-ptovox-armer.fbx' : 'vertex-ptovox-fantasy-warrior.fbx'}>Download {isKatana || isSamurai ? 'GLB' : 'FBX'} <Arrow diagonal /></a></div></div>
         </section>
       </div>}
     </main>
