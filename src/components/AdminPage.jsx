@@ -14,6 +14,17 @@ export default function AdminPage({ onPublish, onCancel, models = [], onDelete }
   const [editing, setEditing] = useState(null)
   const [showForm, setShowForm] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [listSearch, setListSearch] = useState('')
+  const [listFormat, setListFormat] = useState('All formats')
+
+  const visibleModels = models.filter(model =>
+    `${model.name} ${model.category} ${model.type}`.toLowerCase().includes(listSearch.trim().toLowerCase()) &&
+    (listFormat === 'All formats' || model.format?.toUpperCase() === listFormat),
+  )
+  const totalSize = models.reduce((total, model) => total + Number(model.fileSize || 0), 0)
+  const sizeLabel = totalSize >= 1024 * 1024 * 1024
+    ? `${(totalSize / (1024 * 1024 * 1024)).toFixed(1)} GB`
+    : `${(totalSize / (1024 * 1024)).toFixed(1)} MB`
 
   function choosePreview(file) {
     if (!file) return
@@ -43,14 +54,22 @@ export default function AdminPage({ onPublish, onCancel, models = [], onDelete }
   }
 
   return <main className="admin-shell">
-    <header className="admin-topbar"><a className="admin-brand" href="/">PTOVOX <span>STUDIO</span></a><button className="admin-back" type="button" onClick={onCancel}>← &nbsp; Back to library</button></header>
+    <header className="admin-topbar sticky top-0 z-20"><a className="admin-brand" href="/">PTOVOX <span>STUDIO</span></a><button className="admin-back" type="button" onClick={onCancel}>← &nbsp; Back to library</button></header>
     <section className="admin-content">
       {!showForm && <>
-        <p className="eyebrow"><span className="eyebrow-line" /> CONTENT MANAGEMENT</p>
-        <div className="admin-heading"><div><h1>Model <em>library.</em></h1><p>Manage the models published to your public library.</p></div><button className="admin-publish" type="button" onClick={() => { setEditing(null); setName(''); setCategory(''); setModelFile(null); setPreviewFile(null); setPreviewUrl(''); setShowForm(true) }}>Add a model <span>＋</span></button></div>
-        <div className="admin-list">
-          {models.map(model => <article className="admin-list-card" key={model.id}><div className="admin-list-thumb">{model.preview ? <img src={model.preview} alt="" /> : <span>3D</span>}</div><div className="admin-list-info"><small>{model.category} · {model.format}</small><strong>{model.name}</strong><span>{model.fileName}</span></div><div className="admin-list-actions"><button type="button" onClick={() => { setEditing(model); setName(model.name); setCategory(model.category); setPreviewUrl(model.preview || ''); setShowForm(true) }}>Edit</button><button type="button" className="admin-delete" onClick={() => onDelete(model.id).catch(error => setNotice(error.message))}>Delete</button></div></article>)}
-          {!models.length && <div className="admin-empty">No models have been added yet. Add a model to see it here.</div>}
+        <p className="eyebrow"><span className="eyebrow-line" /> PTOVOX · CONTENT STUDIO</p>
+        <div className="admin-heading"><div><h1>3D model <em>manager.</em></h1><p>Track your library and manage published assets.</p></div><button className="admin-publish" type="button" onClick={() => { setEditing(null); setName(''); setCategory(''); setModelFile(null); setPreviewFile(null); setPreviewUrl(''); setShowForm(true) }}>Add new model <span>＋</span></button></div>
+        <div className="admin-stats">
+          <article><span>LIBRARY ASSETS</span><strong>{models.length.toString().padStart(2, '0')}</strong><small>Models in your collection</small></article>
+          <article><span>PUBLISHED</span><strong>{models.length.toString().padStart(2, '0')}</strong><small>Visible in the public library</small></article>
+          <article><span>STORAGE USED</span><strong>{sizeLabel}</strong><small>Across uploaded model files</small></article>
+        </div>
+        <div className="admin-table-toolbar"><div><h2>Model library</h2><span>{models.length} total assets</span></div><label className="admin-table-search"><span>⌕</span><input type="search" value={listSearch} onChange={event => setListSearch(event.target.value)} placeholder="Search assets" aria-label="Search assets" /></label><select value={listFormat} onChange={event => setListFormat(event.target.value)} aria-label="Filter assets by format"><option>All formats</option><option>FBX</option><option>GLB</option><option>GLTF</option><option>OBJ</option><option>STL</option><option>BLEND</option></select></div>
+        <div className="admin-table-wrap">
+          <table className="admin-table"><thead><tr><th>MODEL</th><th>FORMAT</th><th>FILE SIZE</th><th>STATUS</th><th>UPLOADED</th><th aria-label="Actions" /></tr></thead>
+            <tbody>{visibleModels.map(model => <tr key={model.id}><td><div className="admin-table-model"><div className="admin-list-thumb">{model.preview ? <img src={model.preview} alt="" /> : <span>3D</span>}</div><div><strong>{model.name}</strong><small>{model.category}</small></div></div></td><td><span className="admin-format-pill">{model.format}</span></td><td>{model.fileSize ? `${(Number(model.fileSize) / 1024 / 1024).toFixed(1)} MB` : '—'}</td><td><span className="admin-status-pill">PUBLISHED</span></td><td>{model.createdAt ? new Date(model.createdAt).toLocaleDateString() : '—'}</td><td><div className="admin-list-actions"><button type="button" onClick={() => { setEditing(model); setName(model.name); setCategory(model.category); setPreviewUrl(model.preview || ''); setShowForm(true) }}>Edit</button><button type="button" className="admin-delete" onClick={() => onDelete(model.id).catch(error => setNotice(error.message))}>Delete</button></div></td></tr>)}
+              {!visibleModels.length && <tr><td colSpan="6" className="admin-table-empty">{models.length ? 'No assets match these filters.' : 'No models yet. Add a model to populate your library.'}</td></tr>}
+            </tbody></table>
         </div>
       </>}
       {showForm && <>

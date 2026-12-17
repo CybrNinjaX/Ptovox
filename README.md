@@ -37,3 +37,11 @@ Ptovox is a React/Vite model library with an Express API and PostgreSQL storage 
    This starts the API on port 3000 and Vite on port 5173. Open the Vite URL shown in the terminal. The frontend proxies `/api` and `/uploads` to the API. Check `http://localhost:3000/api/health` for the database connection status. `npm start` can still be used to run only the API.
 
 Uploads are stored in the ignored `uploads/` directory and model metadata in PostgreSQL. Back up both to preserve uploaded assets. `npm run build` builds the frontend; serve its `dist/` directory through your production web server and proxy `/api` and `/uploads` to the API.
+
+## App structure
+
+- `src/pages/` contains full page views, including the model detail page at `/models/:id`.
+- `src/components/` contains reusable UI such as the admin manager.
+- `src/data/` holds the built-in model catalog.
+- `src/services/` contains frontend API calls for listing, loading, publishing, editing, and deleting models.
+- `server/` contains the Express API; `GET /api/models/:id` serves an individual published model for direct detail links.

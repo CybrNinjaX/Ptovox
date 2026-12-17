@@ -40,13 +40,25 @@ const publicModel = row => ({
   id: String(row.id), name: row.title, category: row.category || '3D MODEL',
   type: row.metadata?.type || '3D asset', description: row.description || '',
   format: row.format, fileName: row.metadata?.fileName || path.basename(row.file_url),
-  fileUrl: row.file_url, preview: row.preview_url || '',
+  fileUrl: row.file_url, preview: row.preview_url || '', fileSize: row.file_size,
+  createdAt: row.created_at, downloadCount: row.download_count || 0,
 })
 
 app.get('/api/models', async (_req, res, next) => {
   try {
     const { rows } = await pool.query('SELECT * FROM models WHERE is_published = TRUE ORDER BY created_at DESC')
     res.json(rows.map(publicModel))
+  } catch (error) { next(error) }
+})
+
+app.get('/api/models/:id', async (req, res, next) => {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(req.params.id)) {
+    return res.status(400).json({ error: 'Invalid model ID.' })
+  }
+  try {
+    const { rows } = await pool.query('SELECT * FROM models WHERE id=$1 AND is_published=TRUE', [req.params.id])
+    if (!rows.length) return res.status(404).json({ error: 'Model not found.' })
+    res.json(publicModel(rows[0]))
   } catch (error) { next(error) }
 })
 
