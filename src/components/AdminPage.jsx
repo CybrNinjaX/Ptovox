@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 
-const MODEL_FORMATS = '.glb,.gltf,.fbx,.obj,.stl,.dae,.ply,.3ds,.blend,.usd,.usdz'
+const MODEL_FORMATS = '.glb,.gltf,.fbx,.obj,.stl,.blend'
 
 export default function AdminPage({ onPublish, onCancel, models = [], onDelete }) {
   const modelInput = useRef(null)
@@ -13,6 +13,7 @@ export default function AdminPage({ onPublish, onCancel, models = [], onDelete }
   const [category, setCategory] = useState('')
   const [editing, setEditing] = useState(null)
   const [showForm, setShowForm] = useState(false)
+  const [saving, setSaving] = useState(false)
 
   function choosePreview(file) {
     if (!file) return
@@ -21,22 +22,24 @@ export default function AdminPage({ onPublish, onCancel, models = [], onDelete }
     setPreviewUrl(URL.createObjectURL(file))
   }
 
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault()
     const data = new FormData(event.currentTarget)
     if (!modelFile && !editing?.fileUrl) { setNotice('Choose a 3D model file to continue.'); return }
-    onPublish({
-      id: editing?.id || `upload-${Date.now()}`,
-      name: String(data.get('name')).trim(),
-      category: String(data.get('category')).trim() || '3D MODEL',
-      type: String(data.get('type')).trim() || '3D asset',
-      description: String(data.get('description')).trim(),
-      format: modelFile ? modelFile.name.split('.').pop().toUpperCase() : editing.format,
-      fileName: modelFile?.name || editing.fileName,
-      fileUrl: modelFile ? URL.createObjectURL(modelFile) : editing.fileUrl,
-      preview: previewUrl || editing?.preview || '',
-      previewName: previewFile?.name || '',
-    })
+    setNotice('')
+    setSaving(true)
+    try {
+      await onPublish({
+        id: editing?.id || `upload-${Date.now()}`,
+        name: String(data.get('name')).trim(),
+        category: String(data.get('category')).trim() || '3D MODEL',
+        type: String(data.get('type')).trim() || '3D asset',
+        description: String(data.get('description')).trim(),
+        modelFile,
+        previewFile,
+      })
+    } catch (error) { setNotice(error.message || 'Could not save the model.') }
+    finally { setSaving(false) }
   }
 
   return <main className="admin-shell">
@@ -46,7 +49,7 @@ export default function AdminPage({ onPublish, onCancel, models = [], onDelete }
         <p className="eyebrow"><span className="eyebrow-line" /> CONTENT MANAGEMENT</p>
         <div className="admin-heading"><div><h1>Model <em>library.</em></h1><p>Manage the models published to your public library.</p></div><button className="admin-publish" type="button" onClick={() => { setEditing(null); setName(''); setCategory(''); setModelFile(null); setPreviewFile(null); setPreviewUrl(''); setShowForm(true) }}>Add a model <span>＋</span></button></div>
         <div className="admin-list">
-          {models.map(model => <article className="admin-list-card" key={model.id}><div className="admin-list-thumb">{model.preview ? <img src={model.preview} alt="" /> : <span>3D</span>}</div><div className="admin-list-info"><small>{model.category} · {model.format}</small><strong>{model.name}</strong><span>{model.fileName}</span></div><div className="admin-list-actions"><button type="button" onClick={() => { setEditing(model); setName(model.name); setCategory(model.category); setPreviewUrl(model.preview || ''); setShowForm(true) }}>Edit</button><button type="button" className="admin-delete" onClick={() => onDelete(model.id)}>Delete</button></div></article>)}
+          {models.map(model => <article className="admin-list-card" key={model.id}><div className="admin-list-thumb">{model.preview ? <img src={model.preview} alt="" /> : <span>3D</span>}</div><div className="admin-list-info"><small>{model.category} · {model.format}</small><strong>{model.name}</strong><span>{model.fileName}</span></div><div className="admin-list-actions"><button type="button" onClick={() => { setEditing(model); setName(model.name); setCategory(model.category); setPreviewUrl(model.preview || ''); setShowForm(true) }}>Edit</button><button type="button" className="admin-delete" onClick={() => onDelete(model.id).catch(error => setNotice(error.message))}>Delete</button></div></article>)}
           {!models.length && <div className="admin-empty">No models have been added yet. Add a model to see it here.</div>}
         </div>
       </>}
@@ -62,14 +65,14 @@ export default function AdminPage({ onPublish, onCancel, models = [], onDelete }
             <label className="admin-field">Description<textarea name="description" rows="4" placeholder="Describe the model and what makes it special…" maxLength="500" /></label>
           </section>
           <section className="admin-panel"><div className="admin-panel-heading"><span>02</span><div><h2>Upload files</h2><p>Choose a 3D model and an optional image preview.</p></div></div>
-            <div className="admin-upload-row"><div className="admin-upload-copy"><strong>3D model file <b>*</b></strong><small>GLB, GLTF, FBX, OBJ, STL, DAE, PLY, 3DS, BLEND, USD</small>{modelFile && <span className="admin-file-name">✓ &nbsp;{modelFile.name} · {(modelFile.size / 1024 / 1024).toFixed(1)} MB</span>}</div><input ref={modelInput} type="file" accept={MODEL_FORMATS} hidden onChange={e => { setModelFile(e.target.files?.[0] || null); setNotice('') }} /><button className="admin-choose" type="button" onClick={() => modelInput.current?.click()}>{modelFile ? 'Replace file' : 'Choose file'}</button></div>
+            <div className="admin-upload-row"><div className="admin-upload-copy"><strong>3D model file <b>*</b></strong><small>GLB, GLTF, FBX, OBJ, STL, BLEND</small>{modelFile && <span className="admin-file-name">✓ &nbsp;{modelFile.name} · {(modelFile.size / 1024 / 1024).toFixed(1)} MB</span>}</div><input ref={modelInput} type="file" accept={MODEL_FORMATS} hidden onChange={e => { setModelFile(e.target.files?.[0] || null); setNotice('') }} /><button className="admin-choose" type="button" onClick={() => modelInput.current?.click()}>{modelFile ? 'Replace file' : 'Choose file'}</button></div>
             <div className="admin-upload-row"><div className="admin-upload-copy"><strong>Preview image <span>(optional)</span></strong><small>PNG, JPG, WEBP · recommended for the library card</small>{previewFile && <span className="admin-file-name">✓ &nbsp;{previewFile.name}</span>}</div><input ref={previewInput} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={e => choosePreview(e.target.files?.[0])} /><button className="admin-choose" type="button" onClick={() => previewInput.current?.click()}>{previewFile ? 'Replace image' : 'Choose image'}</button></div>
             {previewUrl && <div className="admin-image-preview"><img src={previewUrl} alt="Selected model preview" /><button type="button" onClick={() => { URL.revokeObjectURL(previewUrl); setPreviewUrl(''); setPreviewFile(null) }}>Remove preview</button></div>}
             {notice && <p className="admin-notice" role="alert">{notice}</p>}
           </section>
         </div>
         <aside className="admin-side"><div className="admin-preview-card"><p className="admin-preview-label">LIBRARY CARD PREVIEW</p><div className="admin-preview-image">{previewUrl ? <img src={previewUrl} alt="" /> : <span>YOUR MODEL<br />PREVIEW</span>}</div><div className="admin-preview-info"><small>{(category || '3D MODEL').toUpperCase()}</small><strong>{name || 'Model name'}</strong><span>{modelFile ? modelFile.name.split('.').pop().toUpperCase() : 'FORMAT'} &nbsp; · &nbsp; 3D asset</span></div></div><p className="admin-tip">Use a preview image to help visitors recognize your model at a glance.</p></aside>
-        <div className="admin-submit-row"><span>Fields marked <b>*</b> are required.</span><button className="admin-publish" type="submit">Publish model <span>↗</span></button></div>
+        <div className="admin-submit-row"><span>Fields marked <b>*</b> are required.</span><button className="admin-publish" type="submit" disabled={saving}>{saving ? 'Publishing…' : 'Publish model'} <span>↗</span></button></div>
       </form>
       </>}
     </section>

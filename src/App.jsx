@@ -18,6 +18,7 @@ import ffPreview from './assets/ff.png'
 import homeModel from './assets/home.obj?url'
 import homePreview from './assets/home.png'
 import AdminPage from './components/AdminPage.jsx'
+import { readApiResponse } from './api.js'
 
 const views = [
   { label: 'Front view', image: warriorFront },
@@ -47,6 +48,7 @@ function Arrow({ diagonal = false }) {
 function App() {
   const [adminMode, setAdminMode] = useState(window.location.pathname === '/admin')
   const [uploadedModels, setUploadedModels] = useState([])
+  const [apiError, setApiError] = useState('')
   const [searchText, setSearchText] = useState('')
   const [formatFilter, setFormatFilter] = useState('All formats')
   const [visibleCount, setVisibleCount] = useState(3)
@@ -55,6 +57,39 @@ function App() {
   const [isOpen, setIsOpen] = useState(false)
   const [activeView, setActiveView] = useState(0)
   const [selectedModel, setSelectedModel] = useState('warrior')
+
+  useEffect(() => {
+    fetch('/api/models')
+      .then(readApiResponse)
+      .then(setUploadedModels)
+      .catch(error => setApiError(error instanceof TypeError
+        ? 'Ptovox API is unreachable. Check that the backend is listening on port 3000.'
+        : error.message || 'Could not load models from the Ptovox API.'))
+  }, [])
+
+  async function saveModel(model) {
+    const data = new FormData()
+    data.append('name', model.name)
+    data.append('category', model.category)
+    data.append('type', model.type)
+    data.append('description', model.description)
+    if (model.modelFile) data.append('model', model.modelFile)
+    if (model.previewFile) data.append('preview', model.previewFile)
+    const editing = !String(model.id).startsWith('upload-')
+    let response
+    try { response = await fetch(editing ? `/api/models/${model.id}` : '/api/models', { method: editing ? 'PUT' : 'POST', body: data }) }
+    catch { throw new Error('Ptovox API is unavailable. Check that the backend and database are running.') }
+    const result = await readApiResponse(response)
+    setUploadedModels(current => editing ? current.map(item => item.id === result.id ? result : item) : [result, ...current])
+    setApiError('')
+    closeAdmin()
+  }
+
+  async function deleteModel(id) {
+    const response = await fetch(`/api/models/${id}`, { method: 'DELETE' })
+    if (!response.ok) throw new Error('Could not delete model.')
+    setUploadedModels(current => current.filter(model => model.id !== id))
+  }
   const isPoker = selectedModel === 'poker'
   const isArmer = selectedModel === 'oaky'
   const isSamurai = selectedModel === 'samurai'
@@ -84,7 +119,7 @@ function App() {
     window.history.pushState({}, '', '/')
     setAdminMode(false)
   }
-  if (adminMode) return <AdminPage models={uploadedModels} onCancel={closeAdmin} onDelete={id => setUploadedModels(current => { const removed = current.find(model => model.id === id); if (removed?.fileUrl) URL.revokeObjectURL(removed.fileUrl); if (removed?.preview) URL.revokeObjectURL(removed.preview); return current.filter(model => model.id !== id) })} onPublish={model => { setUploadedModels(current => model.id.startsWith('upload-') && current.some(item => item.id === model.id) ? current.map(item => item.id === model.id ? model : item) : [model, ...current]); closeAdmin() }} />
+  if (adminMode) return <AdminPage models={uploadedModels} onCancel={closeAdmin} onDelete={deleteModel} onPublish={saveModel} />
 
   return (
     <main className="site-shell" id="top">
@@ -97,7 +132,7 @@ function App() {
           <a href="#about">About</a>
         </nav>
         <div className="contact-actions">
-          {/* <button className="admin-nav-button" type="button" onClick={openAdmin}>Admin <span>↗</span></button> */}
+          <button className="admin-nav-button" type="button" onClick={openAdmin}>Admin <span>↗</span></button>
           <a className="contact-link" href="mailto:rahul63794@gmail.com">Email <Arrow diagonal /></a>
           <a className="contact-link" href="https://wa.me/918754547409" target="_blank" rel="noreferrer">WhatsApp <Arrow diagonal /></a>
         </div>
@@ -117,6 +152,7 @@ function App() {
           <p className="section-note">A growing collection of digital characters<br />ready to explore and download.</p>
         </div>
         <div className="library-tools"><label className="library-search"><span aria-hidden="true">⌕</span><input type="search" value={searchText} onChange={event => { setSearchText(event.target.value); setVisibleCount(3) }} placeholder="Search models…" aria-label="Search models" /></label><label className="library-filter"><span>Format</span><select value={formatFilter} onChange={event => { setFormatFilter(event.target.value); setVisibleCount(3) }} aria-label="Filter by file format"><option>All formats</option><option>FBX</option><option>GLB</option><option>OBJ</option></select></label><span className="library-count">{matchingCount} {matchingCount === 1 ? 'model' : 'models'}</span></div>
+        {apiError && <p className="library-empty" role="status">{apiError}</p>}
         <div className="model-grid" ref={modelGridRef}>
           {uploadedModels.map(model => <article className="model-card" key={model.id}>
             <div className="model-preview uploaded-preview">
