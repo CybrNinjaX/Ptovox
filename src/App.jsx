@@ -97,7 +97,7 @@ function App() {
           <a href="#about">About</a>
         </nav>
         <div className="contact-actions">
-          <button className="admin-nav-button" type="button" onClick={openAdmin}>Admin <span>↗</span></button>
+          {/* <button className="admin-nav-button" type="button" onClick={openAdmin}>Admin <span>↗</span></button> */}
           <a className="contact-link" href="mailto:rahul63794@gmail.com">Email <Arrow diagonal /></a>
           <a className="contact-link" href="https://wa.me/918754547409" target="_blank" rel="noreferrer">WhatsApp <Arrow diagonal /></a>
         </div>
